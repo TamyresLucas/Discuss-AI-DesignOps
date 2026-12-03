@@ -1,6 +1,6 @@
 ---
 name: ds-change
-description: Make a design-system change the app in this repo needs — check it against the design system's contribution criteria, implement it in the design-system repo (component, test, story, changeset), verify it in the app with a local build, open the PR, restore the app, and hand back the merge and release steps. Use when the user asks for a change to how a design-system component looks or behaves (e.g. "on hover the border should be 1px"), a new design-system component, variant or prop, rather than app-level code.
+description: Make a design-system change the app in this repo needs — check it against the design system's contribution criteria and tier (core component or product pattern), build it to the system's standards in the design-system repo (primitive, tokens, test, one Storybook page with variants, interaction tests, usage and accessibility docs, changeset, deprecation for breaking changes), run the repo's full checks, verify it in the app with a local build, open the PR, restore the app, and hand back the merge and release steps. Use when the user asks for a change to how a design-system component looks or behaves (e.g. "on hover the border should be 1px"), a new design-system component, variant or prop, rather than app-level code.
 argument-hint: <what should change in the design system>
 ---
 
@@ -24,24 +24,38 @@ How a design-system component looks or behaves belongs in the design system, not
 
 **Proposal check (before any code).** Read the contribution criteria: `"$("$S/ds-repo.sh")/.context/CONTRIBUTION_CRITERIA.md"` (missing locally: `gh api repos/<repo>/contents/.context/CONTRIBUTION_CRITERIA.md --jq .content | base64 -d`). For a **new component, variant or prop**, give one line each:
 1. **Free of product content:** makes sense with other text and data; no app types, state, copy or AI calls. Otherwise it's a *recipe* and stays in the app.
-2. **Shared need:** two or more uses in this app, another product, or a gap the system already plans (a `status:todo` placeholder story). One use with nothing planned is a *snowflake*.
+2. **Shared need:** two or more uses in this app, another product, or a gap the system already plans (a component listed as planned in its status tracker). One use with nothing planned is a *snowflake*.
 3. **Unique:** the closest existing component; if one is close, propose a variant or optional prop instead.
-All pass → go on. One fails → **stop**: say which, the level it points to and what you'd do instead; build only if the user says so. A fix to an existing component skips 2 and 3 but must not make it product-specific. Stories-only and docs-only changes skip the check. Figma is optional: if a design exists cite it, otherwise the Storybook story is the design to review.
+4. **Tier:** *core* if it would make sense in any product (a button, a table, a select); *pattern* if it is named for the product's domain but reused across its screens (a checkout summary, a chat bubble) and the design system keeps a patterns layer. Put it in the matching group of the system's Storybook rules. A domain composition used in one place is a recipe and stays in the app.
+1–3 pass and 4 names a tier → go on. One fails → **stop**: say which, the level it points to and what you'd do instead; build only if the user says so. A fix to an existing component skips 2 and 3 but must not make it product-specific. Stories-only and docs-only changes skip the check. Figma is optional: if a design exists cite it, otherwise the Storybook story is the design to review.
 
 ## 2. Prepare the design-system repo
-`"$S/ds-repo-prepare.sh"`: finds or clones the checkout and moves it to an up-to-date `main`. It **refuses without changing anything** if the checkout has uncommitted changes or unpushed commits: tell the user what's in the way; never stash, reset or discard their work. Then branch `fix/<slug>` (tweak) or `feat/<slug>` (new API). Read the repo's `CLAUDE.md`; the rules that bite: token utilities only (no hex colours or arbitrary values; add a missing token first), every change ships with its **test**, **story** and a **changeset** (`.changeset/<slug>.md`, `"<package>": patch|minor`, written for consumers), hooks at the top of a component, layout stable between states.
+`"$S/ds-repo-prepare.sh"`: finds or clones the checkout and moves it to an up-to-date `main`. It **refuses without changing anything** if the checkout has uncommitted changes or unpushed commits: tell the user what's in the way; never stash, reset or discard their work. Then branch `fix/<slug>` (tweak) or `feat/<slug>` (new API). Read the repo's `CLAUDE.md` and the docs it links (contribution criteria, component contracts, accessibility, Storybook rules, status tracker) before writing code: they win over this list where they say more.
 
-## 3. Implement and check (in `packageDir`)
-`pnpm exec vitest run` · `pnpm exec oxlint src` · `pnpm run build`. Update tests that pinned old behaviour. Name any failure that was there before your change as pre-existing.
+## 3. Build to the system's standards
+- **Behaviour:** anything with focus management, a portal or keyboard navigation (dialog, popover, menu, tooltip, combobox, tabs, accordion…) wraps the system's primitive library; never hand-rolled `onKeyDown` and `aria-*`. Follow the matching WAI-ARIA pattern.
+- **Visuals:** token utilities only — no hex colours, pixel values or arbitrary values; add a missing token first. Hooks at the top of a component, layout stable between states.
+- **API:** variants and sizes as named options, optional props over new components, ref and `className` passthrough, controlled and uncontrolled where state exists, no business logic (data and callbacks in, UI out).
+- **Test:** a unit test for each behaviour; update tests that pinned old behaviour.
+- **Storybook — one page per component**, titled with the exported name (no aliases or Figma frame names; put "Also called …" in the description) in its tier's group. Parts go in `subcomponents` and get stories on the parent's page, not pages of their own. A `Default` story for Controls, one `Variants`/`States` grid instead of a story per prop value, and a `play` interaction test for every interactive behaviour (open/close, toggle, select, validate, keyboard).
+- **Docs on the page:** purpose and when to use it (and when not), the variants, keyboard and screen-reader behaviour, and related components.
+- **Status:** the story's status tag and the tracker row move together; a new component starts at the stage the rules give (built and auto-checked, not yet screen-reader tested, is *review*, never *stable*).
+- **Changeset** (`.changeset/<slug>.md`, written for consumers): `patch` for a fix, `minor` for an additive change. A breaking change follows **Breaking changes** below.
+
+## 3b. Check
+Run, from the design-system repo's root, everything its CI runs (read `.github/workflows/`: typically lint, unit tests, a story-coverage script, changeset status, build) **plus its Storybook interaction tests** if it has them and CI doesn't run them (e.g. `pnpm exec vitest run` in the Storybook app; install the test browser on first use, asking first). Open the changed stories and check the accessibility panel shows no new violations. Name any failure that was there before your change as pre-existing; don't leave one you can fix in a file you touched.
 
 ## 4. Verify in the app
 Follow `ds-try-local` (install the working tree → restart the dev server → measure each state → **restore**). Report measured values. If the app still renders a local stand-in, make the same change in the stand-in and measure the design-system component on the PR's Storybook preview instead; say the app shows the stand-in until `/ds-adopt`.
 
 ## 5. Commit, push, PR
-Commit with the session's attribution trailer. `git push -u origin <branch>`, `gh pr create --base main` with **What**, **Behaviour changes for consumers**, **Checked** (test count, measurements), the changeset type, and the session's PR attribution line.
+Commit with the session's attribution trailer. `git push -u origin <branch>`, `gh pr create --base main` with **What**, **Tier** (core or pattern, one line why), **Behaviour changes for consumers** (and the migration for a breaking change), **Checked** (test counts incl. interaction tests, accessibility panel, measurements), the changeset type, and the session's PR attribution line.
 
 ## 6. Restore and hand back
 `"$S/ds-local-restore.sh"`, restart the dev server, confirm no `package.json`/lockfile change. Then tell the user: 1. merge PR #N; 2. **Approve and run** the CI of the "Version Packages" PR the release workflow opens, then merge it (this publishes to npm); 3. run `/ds-adopt`. The app is **unchanged** until then.
+
+## Breaking changes
+Renaming or removing a component, prop, variant or token, or changing a default, breaks consumers. Prefer two steps: (1) keep the old API working, mark it `@deprecated` in its doc comment with what to use instead, tag its story deprecated, and say so in a `minor` changeset with the migration; (2) remove it later in its own `major` change. A one-step break needs the user's go-ahead and a migration note in the changeset. Never fold a break into an unrelated fix.
 
 ## Merging and releasing
 Only when `autoMergeLowRisk` is true may you merge without asking, and only if **all** hold; otherwise hand back the steps above:
