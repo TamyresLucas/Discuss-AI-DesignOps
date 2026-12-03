@@ -70,6 +70,25 @@ if (dsComponents && fs.existsSync(dsComponents)) {
   }
 }
 
+// Components the design system exports: from the checkout's component files, else the installed package's types.
+// Used to spot local copies (same name, not imported from the package) and thin wrappers around one.
+const dsExports = new Set();
+const exportNames = (text) => [...text.matchAll(/export\s+(?:declare\s+)?(?:function|const|class)\s+([A-Z]\w*[a-z]\w*)/g)].map((m) => m[1]);
+if (dsComponents && fs.existsSync(dsComponents)) {
+  for (const f of fs.readdirSync(dsComponents, { recursive: true }).map(String)) {
+    if (/\.tsx$/.test(f) && !/\.(test|stories)\.tsx$/.test(f)) exportNames(fs.readFileSync(path.join(dsComponents, f), 'utf8')).forEach((n) => dsExports.add(n));
+  }
+} else {
+  const typesDir = path.join('node_modules', settings.package, 'dist');
+  if (fs.existsSync(typesDir)) {
+    for (const f of fs.readdirSync(typesDir, { recursive: true }).map(String).filter((x) => /\.d\.[cm]?ts$/.test(x))) {
+      const t = fs.readFileSync(path.join(typesDir, f), 'utf8');
+      exportNames(t).forEach((n) => dsExports.add(n));
+      for (const m of t.matchAll(/export\s*\{([^}]+)\}/g)) m[1].split(',').map((x) => x.trim().split(/\s+as\s+/).pop()).filter((n) => /^[A-Z]\w*[a-z]/.test(n)).forEach((n) => dsExports.add(n));
+    }
+  }
+}
+
 const isAppModule = (spec) => spec.startsWith('.') || spec.startsWith('@/') || spec.startsWith('src/');
 
 const results = [];
@@ -109,13 +128,19 @@ for (const file of candidates) {
     (f) => f !== file && new RegExp(`import[^;]*\\b${name}\\b[^;]*from\\s+['"][^'"]*${path.basename(file, '.tsx')}['"]`).test(sources[f]),
   ).map((f) => path.relative('.', f));
   const handRolled = [...s.matchAll(/<(button|input|select|textarea|ul|ol|table)\b[^>]*className=/g)].map((m) => m[1]);
-  const standIn = /until the design system'?s?\s+`?(\w+)`?\s+is released/i.exec(s)?.[1];
+  // "Local stand-in until the design system's X is released" marks a copy kept until a release; a "Workaround until…"
+  // marker is an override inside the file, not a sign the file itself is the stand-in.
+  const standIn = /^(?!.*workaround).*until the design system'?s?\s+`?(\w+)`?\s+is released/im.exec(s)?.[1];
   // Restyling: visual classes (colour, border, radius, type, size, padding) on a design-system component, not layout (flex, gap, margins, width).
   const VISUAL = /(?:^|[\s'"`])(?:bg-|text-(?!left|right|center|start|end)|border|rounded|shadow|font-|leading-|h-\d|size-\d|p[xytrbl]?-\d)/;
   const restyles = [...new Set([...s.matchAll(/<([A-Z]\w*)\b[^>]*?\bclassName=("[^"]*"|\{`[^`]*`\}|\{'[^']*'\})/g)]
     .filter((m) => dsImportNames.includes(m[1]) && VISUAL.test(m[2]))
     .map((m) => m[1]))];
   // A planned gap only when the name is that component (or ends with a specific multi-word one), not any *Card for a generic Card.
+  // A local copy (not a marked stand-in, which waits for a release): exports a component the design system also exports, without importing it from the package.
+  const copyOf = standIn ? undefined : components.find((n) => dsExports.has(n) && !dsImportNames.includes(n));
+  // A thin wrapper: a small file around a single design-system component (fixed props, defaults or classes).
+  const wrapperOf = !copyOf && !standIn && new Set(dsImportNames).size === 1 && lines <= 60 && new RegExp(`<${dsImportNames[0]}\\b`).test(s) ? dsImportNames[0] : null;
   const plannedMatch = planned.find((p) => name === p || (p.length >= 8 && name.endsWith(p)));
 
   const signals = { app: [], ds: [] };
@@ -124,6 +149,8 @@ for (const file of candidates) {
   if (copy.length) signals.app.push(`fixed copy (“${copy[0].slice(0, 50)}${copy[0].length > 50 ? '…' : ''}”)`);
   if (big) signals.app.push(`screen or panel size (${lines} lines, ${new Set(dsImportNames).size} design-system parts)`);
   if (usedBy.length <= 1) signals.app.push(`used in ${usedBy.length} place${usedBy.length === 1 ? '' : 's'}`);
+  if (copyOf) signals.ds.push(`local copy of the design system's ${copyOf}: compare it; differences worth keeping are a change to ${copyOf}`);
+  if (wrapperOf) signals.ds.push(`thin wrapper around the design system's ${wrapperOf}: fixed props or classes may belong in it as a variant or default`);
   if (standIn) signals.ds.push(`marked as a local stand-in for the design system's ${standIn}`);
   if (handRolled.length) signals.ds.push(`hand-built markup (${[...new Set(handRolled)].map((t) => `<${t}>`).join(', ')})`);
   if (usedBy.length >= 2) signals.ds.push(`used in ${usedBy.length} places`);
@@ -136,20 +163,21 @@ for (const file of candidates) {
   let group;
   if (decisions[rel]) group = 'decided';
   else if (standIn) group = 'likely-ds';
+  else if (copyOf || wrapperOf) group = 'copy';
   else if (dsScore >= 2 && appScore <= 2 && !productImports.length && !copy.length) group = 'likely-ds';
   else if (appScore >= 3 && dsScore <= 1) group = 'app-only';
   else group = 'unclear';
 
-  results.push({ file: rel, name, group, appScore, dsScore, signals, restyles, usedBy, decision: decisions[rel] });
+  results.push({ file: rel, name, group, copyOf: copyOf ?? null, wrapperOf, appScore, dsScore, signals, restyles, usedBy, decision: decisions[rel] });
 }
 
-const order = { 'likely-ds': 0, unclear: 1, 'app-only': 2, decided: 3 };
+const order = { 'likely-ds': 0, copy: 1, unclear: 2, 'app-only': 3, decided: 4 };
 results.sort((a, b) => order[a.group] - order[b.group] || b.dsScore - a.dsScore || a.file.localeCompare(b.file));
 
 if (asJson) {
   console.log(JSON.stringify({ root, planned, results }, null, 2));
 } else {
-  const label = { 'likely-ds': 'Likely design system', unclear: 'Unclear (needs a closer look)', 'app-only': 'App-only (recipe or snowflake)', decided: 'Already decided' };
+  const label = { copy: 'Copies of or wrappers around design-system components (compare: change to it, or adopt it)', 'likely-ds': 'Likely design system', unclear: 'Unclear (needs a closer look)', 'app-only': 'App-only (recipe or snowflake)', decided: 'Already decided' };
   for (const g of Object.keys(order)) {
     const rows = results.filter((r) => r.group === g);
     if (!rows.length) continue;
@@ -164,5 +192,6 @@ if (asJson) {
     console.log(`\n## Restyles design-system components through className (check for a change to the component) (${change.length})`);
     for (const r of change) console.log(`- ${r.file}: ${r.restyles.join(', ')}`);
   }
+  if (!dsExports.size) console.log(`\n(No design-system component list found: copy and wrapper detection skipped. Pass --ds, or install ${settings.package}.)`);
   if (!dsRepo) console.log('\n(No design-system checkout given: planned-gap signal skipped. Pass --ds or set DS_REPO.)');
 }

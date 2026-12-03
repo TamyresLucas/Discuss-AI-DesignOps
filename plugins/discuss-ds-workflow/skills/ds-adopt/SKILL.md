@@ -20,7 +20,12 @@ An explicit request to adopt authorizes updating the dependency and committing. 
 2. **Wait for the tarball, not just the metadata:** `"$S/ds-wait-release.sh" <version>`. Installing early fails with a 404; on timeout, it's registry lag: retry later.
 3. **Install:** `"$S/ds-install-release.sh" <version>` (handles pnpm's minimum release age and clears the Vite cache). Install by exact version: `pnpm up --latest` can say "up to date" from cached metadata.
 4. **Read what changed:** `node_modules/<package>/CHANGELOG.md` for the versions between. Look for renames, removals and behaviour changes. Type-check with the app's build (`tsc -b` or its build script; `tsc --noEmit` on a solution tsconfig checks nothing) and fix breakage.
-5. **Drop what the release replaces:** class overrides that only compensated for the old component; and **local stand-ins** the release now ships (`grep -rnE "until the design system'?s? \`?[A-Za-z]+\`? is released" <appSrc>`): switch every import to the package, delete the local file, compare behaviour, and tell the user what was replaced and any difference left (a difference the user chose belongs in the design system: `/ds-change`).
+5. **Drop what the release replaces.** Find the markers `ds-change` leaves (`grep -rnE "until the design system'?s? \`?[A-Za-z]+\`? is released" <appSrc>`) and keep only those whose component (and PR, if named) is in the installed version's changelog:
+   - **Local stand-in:** switch every import to the package, delete the local file, compare behaviour.
+   - **Workaround:** remove what the marker says, and the marker.
+   - Also class overrides that only compensated for the old component, unmarked.
+   Tell the user what was replaced and any difference left (a difference the user chose belongs in the design system: `/ds-change`). Markers for components not in this release stay.
+   If the app keeps `.claude/ds-triage-decisions.json`, set each replaced file's entry to `"outcome": "adopted"` with `"version"` and `"date"` (keep the entry so the path isn't re-triaged if the name comes back).
 6. **Restart the dev server** (`preview_list` → `preview_stop` → `rm -rf node_modules/.vite` → `preview_start` with the `devServer` name), reset browser-stored app data if any. If the old behaviour still shows, the server is stale: stop it, clear the cache, check for a leftover process on the port, start again. Never report a result from a stale server.
 7. **Verify against the released package,** measured in the browser (as in `ds-try-local` step 4): what the release was for, in every relevant state.
 8. The app's tests and build must pass.

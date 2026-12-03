@@ -27,32 +27,42 @@ How a design-system component looks or behaves belongs in the design system, not
 2. **Shared need:** two or more uses in this app, another product, or a gap the system already plans (a component listed as planned in its status tracker). One use with nothing planned is a *snowflake*.
 3. **Unique:** the closest existing component; if one is close, propose a variant or optional prop instead.
 4. **Tier:** *core* if it would make sense in any product (a button, a table, a select); *pattern* if it is named for the product's domain but reused across its screens (a checkout summary, a chat bubble) and the design system keeps a patterns layer. Put it in the matching group of the system's Storybook rules. A domain composition used in one place is a recipe and stays in the app.
-1–3 pass and 4 names a tier → go on. One fails → **stop**: say which, the level it points to and what you'd do instead; build only if the user says so. A fix to an existing component skips 2 and 3 but must not make it product-specific. Stories-only and docs-only changes skip the check. Figma is optional: if a design exists cite it, otherwise the Storybook story is the design to review.
+1–3 pass and 4 names a tier → go on. One fails → **stop**: say which, the level it points to and what you'd do instead; build only if the user says so. A fix to an existing component skips 2 and 3 but must not make it product-specific. A **local copy or wrapper** of a design-system component (from `ds-triage`, or found now) is a change to that component: list its differences and carry over only those that pass point 1. Stories-only and docs-only changes skip the check. Figma is optional: if a design exists cite it, otherwise the Storybook story is the design to review.
 
 ## 2. Prepare the design-system repo
 `"$S/ds-repo-prepare.sh"`: finds or clones the checkout and moves it to an up-to-date `main`. It **refuses without changing anything** if the checkout has uncommitted changes or unpushed commits: tell the user what's in the way; never stash, reset or discard their work. Then branch `fix/<slug>` (tweak) or `feat/<slug>` (new API). Read the repo's `CLAUDE.md` and the docs it links (contribution criteria, component contracts, accessibility, Storybook rules, status tracker) before writing code: they win over this list where they say more.
 
 ## 3. Build to the system's standards
+**Bringing an app component across** (a new component that started in the app): port it, don't paste it. Remove product copy, app types, data fetching and app state (data and callbacks come in as props); rename props and variants for any product (`studyId` → `id`, `isSurveyMode` → a named variant); replace app classes and app-level colours with the system's tokens; rebuild hand-made behaviour on the primitive library; move its tests and rewrite them against the generic API; give stories neutral data. Keep the app's version working until the release (step 4b).
 - **Behaviour:** anything with focus management, a portal or keyboard navigation (dialog, popover, menu, tooltip, combobox, tabs, accordion…) wraps the system's primitive library; never hand-rolled `onKeyDown` and `aria-*`. Follow the matching WAI-ARIA pattern.
 - **Visuals:** token utilities only — no hex colours, pixel values or arbitrary values; add a missing token first. Hooks at the top of a component, layout stable between states.
 - **API:** variants and sizes as named options, optional props over new components, ref and `className` passthrough, controlled and uncontrolled where state exists, no business logic (data and callbacks in, UI out).
 - **Test:** a unit test for each behaviour; update tests that pinned old behaviour.
 - **Storybook — one page per component**, titled with the exported name (no aliases or Figma frame names; put "Also called …" in the description) in its tier's group. Parts go in `subcomponents` and get stories on the parent's page, not pages of their own. A `Default` story for Controls, one `Variants`/`States` grid instead of a story per prop value, and a `play` interaction test for every interactive behaviour (open/close, toggle, select, validate, keyboard).
-- **Docs on the page:** purpose and when to use it (and when not), the variants, keyboard and screen-reader behaviour, and related components.
-- **Status:** the story's status tag and the tracker row move together; a new component starts at the stage the rules give (built and auto-checked, not yet screen-reader tested, is *review*, never *stable*).
+- **Docs on the page:** write them to `ds-docs` step 3 (lead, use it for / not for, variants, accessibility, content, related, also called; prop comments; story notes). For a change to an existing component, update every part the change touches — description, prop comments, story notes, the variants grid — and say what changed in the changeset, not on the page.
+- **Status:** the story's status tag and the tracker row move together; a new component starts at the stage the rules give (built and auto-checked, not yet screen-reader tested, is *review*, never *stable*). If it fills a planned gap, move that tracker row (Planned → its new stage) instead of adding a row.
 - **Changeset** (`.changeset/<slug>.md`, written for consumers): `patch` for a fix, `minor` for an additive change. A breaking change follows **Breaking changes** below.
 
 ## 3b. Check
-Run, from the design-system repo's root, everything its CI runs (read `.github/workflows/`: typically lint, unit tests, a story-coverage script, changeset status, build) **plus its Storybook interaction tests** if it has them and CI doesn't run them (e.g. `pnpm exec vitest run` in the Storybook app; install the test browser on first use, asking first). Open the changed stories and check the accessibility panel shows no new violations. Name any failure that was there before your change as pre-existing; don't leave one you can fix in a file you touched.
+Run, from the design-system repo's root, everything its CI runs (read `.github/workflows/`: typically lint, unit tests, a story-coverage script, changeset status, build) **plus its Storybook interaction tests** if it has them and CI doesn't run them (e.g. `pnpm exec vitest run` in the Storybook app; install the test browser on first use, asking first). Then, with Storybook running, scan the changed pages: `node "$S/ds-a11y-scan.mjs" --ds <checkout> --stories <their titles> --keyboard` (no new violations, every stop has a focus style; triage findings as in `ds-a11y-review` step 3) and `node "$S/ds-audit-scan.mjs" --ds <checkout>` (no new findings on the pages you touched). Name any failure that was there before your change as pre-existing; don't leave one you can fix in a file you touched.
 
 ## 4. Verify in the app
 Follow `ds-try-local` (install the working tree → restart the dev server → measure each state → **restore**). Report measured values. If the app still renders a local stand-in, make the same change in the stand-in and measure the design-system component on the PR's Storybook preview instead; say the app shows the stand-in until `/ds-adopt`.
+
+## 4b. Mark what the app keeps until the release
+Anything in the app that the release will replace gets a marker comment in this exact form, so `ds-status` and `ds-adopt` find it later (they search for "until the design system's X is released"):
+```
+// Local stand-in until the design system's X is released (<PR URL>): switch imports to the package, then delete this file.
+// Workaround until the design system's X is released (<PR URL>): <what to remove>.
+```
+The first goes at the top of a local component kept in use until then; the second next to an override or workaround in app code. `X` is the design-system component's exported name.
+Add the PR URL after step 5. If the app keeps triage decisions (`.claude/ds-triage-decisions.json`), set the promoted entry's `"pr"` to the PR URL. These are app changes: commit them with the app's work.
 
 ## 5. Commit, push, PR
 Commit with the session's attribution trailer. `git push -u origin <branch>`, `gh pr create --base main` with **What**, **Tier** (core or pattern, one line why), **Behaviour changes for consumers** (and the migration for a breaking change), **Checked** (test counts incl. interaction tests, accessibility panel, measurements), the changeset type, and the session's PR attribution line.
 
 ## 6. Restore and hand back
-`"$S/ds-local-restore.sh"`, restart the dev server, confirm no `package.json`/lockfile change. Then tell the user: 1. merge PR #N; 2. **Approve and run** the CI of the "Version Packages" PR the release workflow opens, then merge it (this publishes to npm); 3. run `/ds-adopt`. The app is **unchanged** until then.
+`"$S/ds-local-restore.sh"`, restart the dev server, confirm no `package.json`/lockfile change, and that the step 4b markers carry the PR URL. Then tell the user: 1. merge PR #N; 2. **Approve and run** the CI of the "Version Packages" PR the release workflow opens, then merge it (this publishes to npm); 3. run `/ds-adopt`. The app is **unchanged** until then.
 
 ## Breaking changes
 Renaming or removing a component, prop, variant or token, or changing a default, breaks consumers. Prefer two steps: (1) keep the old API working, mark it `@deprecated` in its doc comment with what to use instead, tag its story deprecated, and say so in a `minor` changeset with the migration; (2) remove it later in its own `major` change. A one-step break needs the user's go-ahead and a migration note in the changeset. Never fold a break into an unrelated fix.

@@ -15,7 +15,7 @@ Read-only. Change nothing.
 2. Tell the user the **single next action**:
    - **Open feature/fix PR** → report it; merging follows the rule in `ds-change` (only with `autoMergeLowRisk` and a low-risk change; otherwise the user merges).
    - **Open "Version Packages" PR** → merging it publishes to npm. If its CI run shows "action required", the next action is the user's: **Approve and run** on that run (link it: `gh run list -R <repo> --branch changeset-release/main`).
-   - **Local stand-ins** (`grep -rnE "until the design system'?s? \`?[A-Za-z]+\`? is released" <appSrc>`) whose component is now in the latest release → replaced at `/ds-adopt`.
+   - **Local stand-ins and workarounds** (`grep -rnE "until the design system'?s? \`?[A-Za-z]+\`? is released" <appSrc>`) whose component is now in the latest release → replaced or removed at `/ds-adopt`. A marker whose PR is closed unmerged, or older than a few releases, is a loose end: report it.
    - **Everything merged but latest > installed** → suggest `/ds-adopt <version>`.
    - **`WARNING: ... file:`** → a local tarball is installed; run `"$S/ds-local-restore.sh"` before any commit.
    - **Installed matches latest, app has unpushed or undeployed work** → point to the app's own deploy (`deploy` setting), if any.
