@@ -7,6 +7,7 @@ const defaults = {
   repo: 'TamyresLucas/Discuss-UI-Storybook',
   packageDir: 'packages/ui',
   tracker: '.context/COMPONENT_STATUS.md',
+  storybookApp: 'apps/storybook',
   checkout: '',
   componentsDir: 'src/components',
   appSrc: 'src',
