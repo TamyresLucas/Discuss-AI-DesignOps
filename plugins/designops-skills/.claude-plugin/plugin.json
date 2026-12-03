@@ -1,0 +1,6 @@
+{
+  "name": "designops-skills",
+  "version": "0.1.0",
+  "description": "Keeps every skill in the shared Discuss-AI-DesignOps repo, generic: a hook asks before a skill is written anywhere else, and a skill creates or changes skills there and ships them to the project.",
+  "author": { "name": "Tamyres Lucas" }
+}

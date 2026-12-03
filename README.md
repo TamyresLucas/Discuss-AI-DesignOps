@@ -6,6 +6,7 @@ Shared Claude Code plugins (skills) for design work at Discuss. Each plugin live
 
 | Plugin | What it does |
 | --- | --- |
+| `designops-skills` | **Install it in every project.** A hook asks before a skill is written anywhere but this repo; `/shared-skill` creates or changes a skill here (generic, settings and notes per project) and ships it with `scripts/ship-plugin.sh`. Finds your checkout at `$DESIGNOPS_REPO`, `~/.claude/designops-repo.local`, `~/claude-skills` or `~/Discuss-AI-DesignOps`. |
 | `discuss-ds-workflow` | Work between an app and the Discuss design system: `/ds-triage`, `/ds-change`, `/ds-try-local`, `/ds-status`, `/ds-adopt`. Settings per app in `.claude/ds-workflow.json`. |
 | `keep-docs-lean` | Keep CLAUDE.md small: new detail goes to topic files with one-line pointers, moves are verbatim, `check-doc-size.sh` enforces the limits. |
 | `vercel-ship` | `/deploy-app`: Vercel production deploy with checks, stuck-deploy diagnosis, a live smoke test, a tag and a changelog line. Settings in `.claude/deploy.json`. |

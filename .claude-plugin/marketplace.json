@@ -6,6 +6,11 @@
   "description": "Shared Claude Code plugins for design work: handoff, design-system and prototype workflows that work in any repo.",
   "plugins": [
     {
+      "name": "designops-skills",
+      "source": "./plugins/designops-skills",
+      "description": "Keeps every skill in this repo, generic: a hook asks before a skill is written elsewhere; /shared-skill creates or changes a skill here and ships it to the project."
+    },
+    {
       "name": "dev-handoff-doc",
       "source": "./plugins/dev-handoff-doc",
       "description": "Engineer handoff as a Claude doc: parent tab per big feature, sub-tab per sub-feature, PRD-linked, with design QA."
