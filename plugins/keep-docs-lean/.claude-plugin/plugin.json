@@ -1,0 +1,6 @@
+{
+  "name": "keep-docs-lean",
+  "version": "0.1.0",
+  "description": "Keep a repo's CLAUDE.md small (it loads into every session): new rules and detail go to topic files with one-line pointers, moves are verbatim, and a size check enforces the limits.",
+  "author": { "name": "Tamyres Lucas" }
+}

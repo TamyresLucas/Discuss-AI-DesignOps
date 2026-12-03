@@ -9,6 +9,16 @@
       "name": "dev-handoff-doc",
       "source": "./plugins/dev-handoff-doc",
       "description": "Engineer handoff as a Claude doc: parent tab per big feature, sub-tab per sub-feature, PRD-linked, with design QA."
+    },
+    {
+      "name": "discuss-ds-workflow",
+      "source": "./plugins/discuss-ds-workflow",
+      "description": "App ↔ Discuss design system: triage components, change a component (test, story, changeset, PR), preview it before release, status, adopt a release."
+    },
+    {
+      "name": "keep-docs-lean",
+      "source": "./plugins/keep-docs-lean",
+      "description": "Keep CLAUDE.md small: detail in topic files, verbatim moves, a size check."
     }
   ]
 }
