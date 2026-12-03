@@ -13,12 +13,13 @@ Shared Claude Code plugins (skills) for design work at Discuss. Each plugin live
 | `dev-handoff-doc` | Engineer handoff as a Claude doc: parent tab per big feature, sub-tab per sub-feature, PRD-linked, prototype states, story links, design QA. |
 
 ## Install
+GitHub is the main way to get these plugins; it needs no admin approval. A project that declares this marketplace in its `.claude/settings.json` offers the plugins to everyone who opens it in Claude Code.
 - In a project, for the whole team: `claude plugin marketplace add TamyresLucas/Discuss-AI-DesignOps --scope project`, then `claude plugin install <plugin>@discuss-ai-designops --scope project` (both land in the project's `.claude/settings.json`; commit it).
-- From the organization library on claude.ai, once published there.
+- Optionally from the organization library on claude.ai, once an admin approves a submission there (not required).
 - Or in Claude Code (needs access to this private repo): `/plugin marketplace add TamyresLucas/Discuss-AI-DesignOps`, then `/plugin install <plugin>@discuss-ai-designops`.
 
 ## Add or change a skill
 1. Add or edit it under `plugins/<plugin>/skills/<skill>/SKILL.md` (a new plugin also gets `.claude-plugin/plugin.json` and a row in `.claude-plugin/marketplace.json` and in the table above). Scripts go in the plugin's `scripts/`; skills find them relative to their own folder.
 2. Bump the plugin's `version`, run `claude plugin validate plugins/<plugin>` and `claude plugin validate .`.
-3. Commit and push, publish it to the organization's library (Claude Code's `PublishPlugin`; an admin reviews it).
+3. Commit and push: that's what makes it available. Submitting it to the organization's library on claude.ai (Claude Code's `PublishPlugin`) is optional and waits for an admin.
 4. In each project using it: `claude plugin marketplace update discuss-ai-designops`.
