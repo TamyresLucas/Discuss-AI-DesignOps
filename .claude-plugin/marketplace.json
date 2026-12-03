@@ -18,7 +18,7 @@
     {
       "name": "discuss-ds-workflow",
       "source": "./plugins/discuss-ds-workflow",
-      "description": "App ↔ Discuss design system: triage components, change a component (test, story, changeset, PR), preview it before release, status, adopt a release, audit Storybook and docs."
+      "description": "App ↔ Discuss design system: triage components, change a component (test, story, changeset, PR), preview it before release, status, adopt a release, audit Storybook and docs, write component docs."
     },
     {
       "name": "keep-docs-lean",

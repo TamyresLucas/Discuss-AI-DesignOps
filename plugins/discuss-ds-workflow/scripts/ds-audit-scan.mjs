@@ -2,7 +2,8 @@
 // Storybook and documentation health of a design-system repo. Mechanical only: no AI call, changes nothing.
 // The ds-audit skill reads the output, runs the repo's own checks and reviews the findings.
 //
-// Usage: node <plugin>/scripts/ds-audit-scan.mjs [--ds <design-system checkout>] [--json]
+// Usage: node <plugin>/scripts/ds-audit-scan.mjs [--ds <design-system checkout>] [--check <id,id>] [--json]
+// --check keeps only the named checks (e.g. thin-docs); the ids are the keys of `checks` below.
 // Without --ds: DS_REPO, or the current directory when it is the design-system repo (it has packageDir).
 // Settings (.claude/ds-workflow.json in the current directory, over these defaults): packageDir, tracker, storybookConfig.
 import fs from 'node:fs';
@@ -149,6 +150,12 @@ const checks = {
   'no-overview': 'Section without an Overview page',
   'unsorted-group': 'Top-level group not in storySort',
 };
+const only = opt('check')?.split(',').map((c) => c.trim()).filter(Boolean);
+if (only) {
+  const unknown = only.filter((c) => !checks[c]);
+  if (unknown.length) { console.error(`unknown check: ${unknown.join(', ')} (one of ${Object.keys(checks).join(', ')})`); process.exit(2); }
+  for (const c of Object.keys(checks)) if (!only.includes(c)) { delete checks[c]; delete findings[c]; }
+}
 const summary = { checkout: ds, storyFiles: stories.length, stories: stories.reduce((n, s) => n + s.exports.length, 0), docsPages: mdx.length, tracker: tracker.size ? settings.tracker : null, storySort: topGroups };
 
 if (asJson) {
