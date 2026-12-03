@@ -1,0 +1,6 @@
+{
+  "name": "braintrust-prompts",
+  "version": "0.1.0",
+  "description": "Manage an app's AI prompts in Braintrust: change a prompt's text, model or effort safely (read the saved version, guarded save, verify, record), and keep a Claude doc that documents the prompts in sync with what is saved in Braintrust.",
+  "author": { "name": "Tamyres Lucas" }
+}

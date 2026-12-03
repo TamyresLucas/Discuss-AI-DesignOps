@@ -1,0 +1,6 @@
+{
+  "name": "vercel-ship",
+  "version": "0.1.0",
+  "description": "Ship an app to Vercel production with a record: checks, commit and push, deploy, diagnose stuck or blocked deploys, smoke-test the live URL, tag the deploy and log it in the changelog.",
+  "author": { "name": "Tamyres Lucas" }
+}

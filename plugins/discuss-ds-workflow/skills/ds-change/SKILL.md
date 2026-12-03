@@ -8,7 +8,9 @@ argument-hint: <what should change in the design system>
 
 Request: $ARGUMENTS
 
-**Scripts and settings.** The scripts are in this plugin's `scripts/` folder: `S="<this skill's base directory>/../../scripts"`, run from the app's root (quote paths; they may contain spaces). They read the app's `.claude/ds-workflow.json` over the defaults (`node "$S/config.mjs" --all` prints them): `package` (default `@discuss-ds/ui`), `repo` (`TamyresLucas/Discuss-UI-Storybook`), `packageDir` (`packages/ui`), `checkout` (local path, default `~/<repo name>`; a per-machine path goes in the git-ignored `.claude/ds-repo.local`), `devServer` (a `.claude/launch.json` name), `autoMergeLowRisk`, `autoFollowThrough` (both false unless the app's owner opted in). If the file is missing, show the defaults, ask the user for the values that differ, write it and suggest committing it.
+**Scripts and settings.** The scripts are in this plugin's `scripts/` folder: `S="<this skill's base directory>/../../scripts"`, run from the app's root (quote paths; they may contain spaces). They read the app's `.claude/ds-workflow.json` over the defaults (`node "$S/config.mjs" --all` prints them): `package` (default `@discuss-ds/ui`), `repo` (`TamyresLucas/Discuss-UI-Storybook`), `packageDir` (`packages/ui`), `checkout` (local path, default `~/<repo name>`; a per-machine path goes in the git-ignored `.claude/ds-repo.local`), `devServer` (a `.claude/launch.json` name), `autoMergeLowRisk`, `autoFollowThrough` (both false unless the app's owner opted in), `notes`. If the file is missing, show the defaults, ask the user for the values that differ, write it and suggest committing it.
+
+**Project rules win:** if the settings file names a `notes` file (the project's own notes for this workflow), read it and the repo's CLAUDE.md first; where they say more, follow them.
 
 A request for a design-system change (or `/ds-change`) authorizes pushing a branch and opening a PR in the design-system repo. Merging, publishing and deploying are separate (see the end).
 

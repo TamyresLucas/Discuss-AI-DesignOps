@@ -10,6 +10,8 @@ Request: $ARGUMENTS
 
 **Scripts and settings.** The scripts are in this plugin's `scripts/` folder: `S="<this skill's base directory>/../../scripts"`, run from the app's root (quote paths; they may contain spaces). They read the app's `.claude/ds-workflow.json` over the defaults (`node "$S/config.mjs" --all` prints them): `package` (default `@discuss-ds/ui`), `repo` (`TamyresLucas/Discuss-UI-Storybook`), `packageDir` (`packages/ui`), `checkout` (local path, default `~/<repo name>`; a per-machine path goes in the git-ignored `.claude/ds-repo.local`), `componentsDir` (default `src/components`), `appSrc` (`src`), `productWords` (words in component names that tie them to this product, e.g. `["Study","Survey","Invoice"]`), `changelog`. If the file is missing, show the defaults, ask the user for the values that differ (always for `productWords`), write it and suggest committing it.
 
+**Project rules win:** if the settings file names a `notes` file (the project's own notes for this workflow), read it and the repo's CLAUDE.md first; where they say more, follow them.
+
 The rules come from the design system's contribution criteria, `.context/CONTRIBUTION_CRITERIA.md` in the design-system checkout (missing locally: `gh api repos/<repo>/contents/.context/CONTRIBUTION_CRITERIA.md --jq .content | base64 -d`). Read it first: the three levels (design-system component, recipe, snowflake), the checklist and the outcomes.
 
 ## 1. Scan (mechanical, no AI)

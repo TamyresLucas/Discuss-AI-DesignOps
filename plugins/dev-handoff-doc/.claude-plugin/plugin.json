@@ -1,6 +1,8 @@
 {
   "name": "dev-handoff-doc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Write and maintain an engineer handoff for a product built from a working prototype: one Claude doc, a parent tab per big feature and a sub-tab per sub-feature, linked to the PMs' Confluence PRD, the prototype's states and the design system's stories, with design QA.",
-  "author": { "name": "Tamyres Lucas" }
+  "author": {
+    "name": "Tamyres Lucas"
+  }
 }

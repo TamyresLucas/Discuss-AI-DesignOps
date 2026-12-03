@@ -19,6 +19,16 @@
       "name": "keep-docs-lean",
       "source": "./plugins/keep-docs-lean",
       "description": "Keep CLAUDE.md small: detail in topic files, verbatim moves, a size check."
+    },
+    {
+      "name": "vercel-ship",
+      "source": "./plugins/vercel-ship",
+      "description": "Deploy to Vercel production with checks, diagnosis of stuck deploys, a live smoke test, a tag and a changelog line."
+    },
+    {
+      "name": "braintrust-prompts",
+      "source": "./plugins/braintrust-prompts",
+      "description": "Change prompts in Braintrust safely and keep the prompts Claude doc in sync with what is saved there."
     }
   ]
 }

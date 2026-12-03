@@ -15,6 +15,7 @@ const defaults = {
   changelog: '',
   autoMergeLowRisk: false,
   autoFollowThrough: false,
+  notes: '',
 };
 const file = '.claude/ds-workflow.json';
 const own = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};

@@ -10,6 +10,8 @@ Arguments: $ARGUMENTS (a version, default npm `latest`; `--no-deploy` stops afte
 
 **Scripts and settings.** The scripts are in this plugin's `scripts/` folder: `S="<this skill's base directory>/../../scripts"`, run from the app's root (quote paths; they may contain spaces). They read the app's `.claude/ds-workflow.json` over the defaults (`node "$S/config.mjs" --all` prints them): `package` (default `@discuss-ds/ui`), `repo` (`TamyresLucas/Discuss-UI-Storybook`), `appSrc`, `devServer` (a `.claude/launch.json` name), `deploy` (the app's deploy skill or command, empty = none), `changelog` (the app's changelog file, empty = none), `autoMergeLowRisk` (false unless the app's owner opted in). If the file is missing, show the defaults, ask the user for the values that differ, write it and suggest committing it.
 
+**Project rules win:** if the settings file names a `notes` file (the project's own notes for this workflow), read it and the repo's CLAUDE.md first; where they say more, follow them.
+
 An explicit request to adopt authorizes updating the dependency and committing. Pushing and deploying follow the app's own rules (its CLAUDE.md); if it has none, ask before pushing or deploying.
 
 1. **Status first:** `"$S/ds-status.sh"`.

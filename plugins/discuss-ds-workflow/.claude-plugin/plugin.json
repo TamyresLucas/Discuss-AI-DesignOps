@@ -1,6 +1,8 @@
 {
   "name": "discuss-ds-workflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Work between an app and the Discuss design system: triage app components against the contribution criteria, change a component in the design-system repo (test, story, changeset, PR), preview it in the app before release, check status, and adopt a published release.",
-  "author": { "name": "Tamyres Lucas" }
+  "author": {
+    "name": "Tamyres Lucas"
+  }
 }

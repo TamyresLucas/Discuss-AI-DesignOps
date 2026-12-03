@@ -24,10 +24,11 @@ Read `.claude/dev-handoff.json` in the prototype's repo (the working directory).
   "appOnlyComponents": "<folder or notes file, optional>",
   "promptsIndex": "<URL of the AI prompts index, optional>",
   "decisionsLog": "<path, optional>",
-  "architectureDocs": "<folder, optional>"
+  "architectureDocs": "<folder, optional>",
+  "notes": "<path to the project's own handoff notes, optional>"
 }
 ```
-Missing file, or `setup` was asked: ask the user for each value (skip the optional ones they don't have), write the file, and say it should be committed so teammates share it. No doc yet: create it with the docs connector — title "<Product>: Design handoff", an Overview tab from [references/overview-template.md](references/overview-template.md) with the product's sources filled in. Never invent a value.
+Missing file, or `setup` was asked: ask the user for each value (skip the optional ones they don't have), write the file, and say it should be committed so teammates share it. No doc yet: create it with the docs connector — title "<Product>: Design handoff", an Overview tab from [references/overview-template.md](references/overview-template.md) with the product's sources filled in. Never invent a value. **Project rules win:** read the `notes` file and the repo's CLAUDE.md first; where they say more, follow them.
 
 ## When to run it (token efficiency)
 - **Parent tab:** once, when the big feature's shape is stable (its flow and which sub-features it has).
