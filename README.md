@@ -1,4 +1,4 @@
-# claude-skills
+# Discuss AI DesignOps
 
 Shared Claude Code plugins (skills) for design work at Discuss. Each plugin lives in `plugins/<name>/`; this repo is also a plugin marketplace (`.claude-plugin/marketplace.json`).
 
@@ -12,7 +12,7 @@ Project-specific skills stay in their own repos (`.claude/skills/`). A skill com
 
 ## Install
 - From the organization library on claude.ai, once published there.
-- Or in Claude Code: `/plugin marketplace add <this repo>` then `/plugin install dev-handoff-doc@claude-skills`.
+- Or in Claude Code (needs access to this private repo): `/plugin marketplace add TamyresLucas/Discuss-AI-DesignOps`, then `/plugin install <plugin>@discuss-ai-designops`.
 
 ## Change a plugin
 Edit it here, bump `version` in its `.claude-plugin/plugin.json`, commit, then republish it to the organization.
