@@ -19,7 +19,7 @@ claude plugin validate . | tail -1
 [ -z "$(git status --porcelain)" ] || { echo "STOP: uncommitted changes in $repo. Commit them first."; git status --short; exit 1; }
 git fetch -q origin
 version="$(node -p "require('./$manifest').version")"
-remote="$(git show "origin/main:$manifest" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).version)}catch{console.log("")}})')"
+remote="$( { git show "origin/main:$manifest" 2>/dev/null || true; } | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).version)}catch{console.log("")}})')"  # empty for a new plugin
 if [ -n "$remote" ] && [ "$remote" = "$version" ] && ! git diff --quiet origin/main HEAD -- "plugins/$plugin"; then
   echo "STOP: plugins/$plugin changed but its version is still $version. Bump it in $manifest, commit, retry."; exit 1
 fi
