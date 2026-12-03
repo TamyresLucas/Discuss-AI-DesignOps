@@ -4,12 +4,12 @@
 // Mechanical only: no AI call. The ds-triage skill reads the output and reviews the "unclear" group.
 //
 // Usage: node <plugin>/scripts/ds-triage-scan.mjs [--root <components dir>] [--app <app src>] [--ds <design-system checkout>] [--json]
-// Defaults come from .claude/ds-workflow.json (componentsDir, appSrc, package, packageDir, productWords).
+// Defaults come from .claude/ds-workflow.json (componentsDir, appSrc, package, packageDir, tracker, productWords).
 // Decisions already taken (stays local / rejected / promoted) are read from .claude/ds-triage-decisions.json and skipped.
 import fs from 'node:fs';
 import path from 'node:path';
 
-const settings = { componentsDir: 'src/components', appSrc: 'src', package: '@discuss-ds/ui', packageDir: 'packages/ui', productWords: [],
+const settings = { componentsDir: 'src/components', appSrc: 'src', package: '@discuss-ds/ui', packageDir: 'packages/ui', tracker: '.context/COMPONENT_STATUS.md', productWords: [],
   ...(fs.existsSync('.claude/ds-workflow.json') ? JSON.parse(fs.readFileSync('.claude/ds-workflow.json', 'utf8')) : {}) };
 const escapeRe = (x) => x.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
@@ -44,16 +44,29 @@ const appFiles = walk(appRoot);
 const candidates = walk(root).filter((f) => f.endsWith('.tsx'));
 const sources = Object.fromEntries(appFiles.map((f) => [f, fs.readFileSync(f, 'utf8')]));
 
-// Placeholder stories in the design system (status:todo): gaps the system already plans to fill.
+// Gaps the design system already plans to fill: rows at stage "Planned" in its status tracker (settings.tracker,
+// a Markdown table with the component name in the 2nd column and the stage in the last), plus any placeholder
+// stories tagged status:todo, for a design system that still scaffolds those.
 const planned = [];
+const norm = (name) => name.replace(/`[^`]*`/g, '').replace(/[:(].*$/, '').replace(/[^A-Za-z]/g, '');
+const trackerFile = dsRepo && path.join(dsRepo, settings.tracker);
+if (trackerFile && fs.existsSync(trackerFile)) {
+  for (const line of fs.readFileSync(trackerFile, 'utf8').split('\n')) {
+    const cells = line.split('|').map((c) => c.trim()).filter(Boolean);
+    if (cells.length >= 3 && /^planned$/i.test(cells.at(-1)) && /^\d+$/.test(cells[0])) {
+      const name = norm(cells[1]);
+      if (name) planned.push(name);
+    }
+  }
+}
 const dsComponents = dsRepo && path.join(dsRepo, settings.packageDir, 'src/components');
 if (dsComponents && fs.existsSync(dsComponents)) {
   const stories = fs.readdirSync(dsComponents, { recursive: true }).map(String).filter((x) => x.endsWith('.stories.tsx'));
   for (const story of stories) {
     const s = fs.readFileSync(path.join(dsComponents, story), 'utf8');
     if (!s.includes('status:todo')) continue;
-    const title = s.match(/title:\s*'[^/']+\/([^']+)'/)?.[1];
-    if (title) planned.push(title.replace(/\s*\(.*\)$/, '').replace(/[^A-Za-z]/g, ''));
+    const title = s.match(/title:\s*'(?:[^']*\/)?([^'/]+)'/)?.[1];
+    if (title) planned.push(norm(title));
   }
 }
 
@@ -115,7 +128,7 @@ for (const file of candidates) {
   if (handRolled.length) signals.ds.push(`hand-built markup (${[...new Set(handRolled)].map((t) => `<${t}>`).join(', ')})`);
   if (usedBy.length >= 2) signals.ds.push(`used in ${usedBy.length} places`);
   if (!productImports.length && !componentImports.length && !productWords.length) signals.ds.push('no product imports or product words');
-  if (plannedMatch) signals.ds.push(`fills a planned gap (${plannedMatch} placeholder story)`);
+  if (plannedMatch) signals.ds.push(`fills a planned gap (${plannedMatch}, planned in the design system)`);
 
   const appScore = (productImports.length ? 2 : 0) + (productWords.length ? 1 : 0) + (copy.length ? 2 : 0) + (big ? 1 : 0) + (usedBy.length <= 1 ? 1 : 0);
   const dsScore = (standIn ? 3 : 0) + (handRolled.length ? 1 : 0) + (usedBy.length >= 2 ? 1 : 0) + (signals.ds.includes('no product imports or product words') ? 1 : 0) + (plannedMatch ? 2 : 0);
