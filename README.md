@@ -20,6 +20,8 @@ GitHub is the main way to get these plugins; it needs no admin approval. A proje
 
 ## Add or change a skill
 1. Add or edit it under `plugins/<plugin>/skills/<skill>/SKILL.md` (a new plugin also gets `.claude-plugin/plugin.json` and a row in `.claude-plugin/marketplace.json` and in the table above). Scripts go in the plugin's `scripts/`; skills find them relative to their own folder.
-2. Bump the plugin's `version`, run `claude plugin validate plugins/<plugin>` and `claude plugin validate .`.
-3. Commit and push: that's what makes it available. Submitting it to the organization's library on claude.ai (Claude Code's `PublishPlugin`) is optional and waits for an admin.
-4. In each project using it: `claude plugin marketplace update discuss-ai-designops`.
+2. Bump the plugin's `version` and commit.
+3. From the project that needs it: `~/claude-skills/scripts/ship-plugin.sh <plugin> [more project dirs]`. It validates, refuses a change whose version wasn't bumped, pushes, and updates (or installs) the plugin in those projects. New sessions there use it.
+4. Optional: submit it to the organization's library on claude.ai (Claude Code's `PublishPlugin`); that waits for an admin.
+
+Other projects pick up updates with `claude plugin marketplace update discuss-ai-designops` and `claude plugin update <plugin>@discuss-ai-designops`.
