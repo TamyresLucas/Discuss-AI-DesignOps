@@ -1,0 +1,14 @@
+{
+  "name": "claude-skills",
+  "owner": {
+    "name": "Tamyres Lucas"
+  },
+  "description": "Shared Claude Code plugins for design work: handoff, design-system and prototype workflows that work in any repo.",
+  "plugins": [
+    {
+      "name": "dev-handoff-doc",
+      "source": "./plugins/dev-handoff-doc",
+      "description": "Engineer handoff as a Claude doc: parent tab per big feature, sub-tab per sub-feature, PRD-linked, with design QA."
+    }
+  ]
+}
