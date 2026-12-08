@@ -25,13 +25,14 @@ Each sub-tab names the prototype version and the design-system version it was ha
 ## Feature tabs
 **Parent tab** (a big feature, named after its PRD capability): status and versions (PRD link, PM, change log), sub-features table, scope, end-to-end flow, shared parts, accessibility rules for every sub-feature, acceptance criteria for every sub-feature, whole-feature open questions, design QA (end-to-end pass).
 
-**Sub-tab** (a sub-feature): these ten sections in this order; a section that only repeats the parent says "See the parent tab":
+**Sub-tab** (a sub-feature): these sections in this order (6a only when the sub-feature calls a model); a section that only repeats the parent says "See the parent tab":
 1. Status and versions: in progress or ready for dev, prototype version, design-system version, a change log.
 2. Scope: two or three sentences and the PRD section it serves. The PRD wins; open differences are listed.
 3. Flow: a diagram of the steps, branches and states.
 4. Scenarios: a prototype link per state, including the ones a mockup hides: empty, loading, error, long text, another language, narrow screen, touch.
 5. Components: each design-system component with its story link; each app-only part with its file and a rebuild note.
 6. Behaviour and copy: interactions, motion, AI prompts, and the copy strings.
+6a. AI behaviour: from input to output: one table per AI requirement, from what the user does to what they see: what the app sends, the prompt (linked where it is saved and to its flow, with its model), what the AI returns, the rules on the output, the checks, and what happens if no model answers.
 7. Accessibility: role and name, focus order, keyboard, what a screen reader announces.
 8. Acceptance criteria: a checklist the build is tested against.
 9. Open questions: each with who answers it, PM or design.
