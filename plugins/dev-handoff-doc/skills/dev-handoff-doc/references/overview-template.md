@@ -30,7 +30,7 @@ Each sub-tab names the prototype version and the design-system version it was ha
 2. Scope: two or three sentences and the PRD section it serves. The PRD wins; open differences are listed.
 3. Flow: a diagram of the steps, branches and states.
 4. Scenarios: a prototype link per state, including the ones a mockup hides: empty, loading, error, long text, another language, narrow screen, touch.
-5. Components: each design-system component with its story link; each app-only part with its file and a rebuild note.
+5. Components: every row links to where the component lives, a design-system component to its story and an app-only part to its file in the prototype repo at the tab's version. App-only parts have no story, so the tab is their only spec: each gets its kind (Recipe: design-system parts combined for the product, named with their stories; One-off: built for one place, fully specified; Design-system candidate: not yet decided by the design system's triage), a rebuild note and its states (what changes in each).
 6. Behaviour and copy: interactions, motion, AI prompts, and the copy strings.
 6a. AI behaviour: from input to output: one table per AI requirement, from what the user does to what they see: what the app sends, the prompt (linked where it is saved and to its flow, with its model), what the AI returns, the rules on the output, the checks, and what happens if no model answers.
 7. Accessibility: role and name, focus order, keyboard, what a screen reader announces.
@@ -53,3 +53,5 @@ Handoff is continuous, not a single drop.
 - [The designer's handbook for developer handoff](https://www.figma.com/blog/the-designers-handbook-for-developer-handoff/), Jake Albaugh and Chad Bergman, Figma, April 2025.
 - [How Storybook helps designers and developers stay in sync](https://storybook.js.org/blog/how-storybook-helps-designers-developers-stay-in-sync/), Varun Vachhar, Storybook, March 2022.
 - [Component Specifications](https://nathanacurtis.substack.com/p/component-specifications-1492ca4c94c), Nathan Curtis, February 2023.
+- [Design system components, recipes, and snowflakes](https://bradfrost.com/blog/post/design-system-components-recipes-and-snowflakes/), Brad Frost, February 2021: the kinds of product parts and how much each needs.
+- [Design handoff to development](https://designsystem.morningstar.com/legacy/v/2.34.0/about/design-handoff-to-development.html), Morningstar design system: custom parts marked so developers can estimate the work.
