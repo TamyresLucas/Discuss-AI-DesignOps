@@ -1,12 +1,12 @@
 ---
 name: ds-adopt
 description: After a design-system release is published, update the app in this repo to it — wait until the version is actually downloadable, install it, fix breaking changes, drop workarounds and local stand-ins the release replaces, verify against the released package, commit, and push or deploy if the user asked. Use when the user asks to adopt or update to a published release ("it's published, go ahead", "adopt 0.3.3"), or as the last step of a design-system change made in the same request. If the user only reports a status ("the PR is merged"), run the read-only checks and ask before installing or pushing.
-argument-hint: "[version] [--no-deploy]"
+argument-hint: "[version] [--no-deploy] [--no-design]"
 ---
 
 # Adopt a published design-system release
 
-Arguments: $ARGUMENTS (a version, default npm `latest`; `--no-deploy` stops after committing/pushing).
+Arguments: $ARGUMENTS (a version, default npm `latest`; `--no-deploy` stops after committing/pushing; `--no-design` skips republishing the Claude Design system).
 
 **Scripts and settings.** The scripts are in this plugin's `scripts/` folder: `S="<this skill's base directory>/../../scripts"`, run from the app's root (quote paths; they may contain spaces). They read the app's `.claude/ds-workflow.json` over the defaults (`node "$S/config.mjs" --all` prints them): `package` (default `@discuss-ds/ui`), `repo` (`TamyresLucas/Discuss-UI-Storybook`), `appSrc`, `devServer` (a `.claude/launch.json` name), `deploy` (the app's deploy skill or command, empty = none), `changelog` (the app's changelog file, empty = none), `autoMergeLowRisk` (false unless the app's owner opted in). If the file is missing, show the defaults, ask the user for the values that differ, write it and suggest committing it.
 
@@ -31,4 +31,5 @@ An explicit request to adopt authorizes updating the dependency and committing. 
 8. The app's tests and build must pass.
 9. If `changelog` is set, add the entry its format asks for (e.g. "Adopted <package> <old> to <new>: <what it brings, in users' terms>"). Commit (`Update <package> to <v> (<what it brings>)` + the attribution trailer).
 10. Unless `--no-deploy`: if `deploy` is set and the app's rules allow it, push and follow it, then load the live app to check it renders. Otherwise say it is committed and not deployed.
-11. Report: installed version, what was verified (with numbers), the commit, what is live and what isn't.
+11. **Republish the Claude Design system.** If the settings have `claudeDesign` and not `--no-design`: run the `ds-publish-claude-design` skill for the installed version (its own rules apply: it stops with nothing published if the build or a core component fails, and posts to Slack only on the user's yes). It doesn't depend on the deploy: run it even with `--no-deploy`. A failure there doesn't undo the adoption: report it. No `claudeDesign`: skip.
+12. Report: installed version, what was verified (with numbers), the commit, what is live and what isn't, and the Claude Design republish (version published, overrides, components left at their last version, removals, announcement) or why it was skipped.

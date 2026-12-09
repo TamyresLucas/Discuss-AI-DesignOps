@@ -18,6 +18,7 @@ const defaults = {
   autoMergeLowRisk: false,
   autoFollowThrough: false,
   notes: '',
+  claudeDesign: null,
 };
 const file = '.claude/ds-workflow.json';
 const own = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
@@ -25,4 +26,4 @@ const key = process.argv[2];
 if (key === '--all') { console.log(JSON.stringify({ ...defaults, ...own, _file: fs.existsSync(file) ? file : null }, null, 2)); process.exit(0); }
 const v = { ...defaults, ...own }[key];
 if (v === undefined) { console.error(`unknown setting: ${key}`); process.exit(2); }
-console.log(Array.isArray(v) ? v.join(',') : String(v));
+console.log(Array.isArray(v) ? v.join(',') : v && typeof v === 'object' ? JSON.stringify(v) : v == null ? '' : String(v));
