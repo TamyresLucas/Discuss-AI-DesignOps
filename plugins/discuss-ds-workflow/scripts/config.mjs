@@ -20,6 +20,7 @@ const defaults = {
   notes: '',
   releaseBranch: 'changeset-release/main',
   releaseWorkflow: 'Release',
+  mergeWorkflow: 'Merge when ready',
 };
 const file = '.claude/ds-workflow.json';
 const own = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};

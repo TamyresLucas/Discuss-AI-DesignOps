@@ -8,7 +8,7 @@ argument-hint: "[PR numbers to merge, or nothing for the ones already agreed]"
 
 Request: $ARGUMENTS
 
-**Scripts and settings.** `S="<this skill's base directory>/../../scripts"`. Settings come from `.claude/ds-workflow.json` over the defaults (`node "$S/config.mjs" --all`): `repo` (default `TamyresLucas/Discuss-UI-Storybook`), `releaseBranch` (`changeset-release/main`, the branch the release bot's PR comes from), `releaseWorkflow` (`Release`, the workflow on `main` that opens that PR and publishes). Run from the design-system repo itself (no settings file needed when `gh repo view --json nameWithOwner` is `repo`) or from an app; use `gh … -R <repo>` throughout.
+**Scripts and settings.** `S="<this skill's base directory>/../../scripts"`. Settings come from `.claude/ds-workflow.json` over the defaults (`node "$S/config.mjs" --all`): `repo` (default `TamyresLucas/Discuss-UI-Storybook`), `releaseBranch` (`changeset-release/main`, the branch the release bot's PR comes from), `releaseWorkflow` (`Release`, the workflow on `main` that opens that PR and publishes), `mergeWorkflow` (`Merge when ready`, a workflow that merges approved feature PRs by itself; it may not exist). Run from the design-system repo itself (no settings file needed when `gh repo view --json nameWithOwner` is `repo`) or from an app; use `gh … -R <repo>` throughout.
 
 **Project rules win:** if the settings name a `notes` file, read it and the design-system repo's CLAUDE.md (its release rules, CODEOWNERS, required checks) first; where they say more, follow them.
 
@@ -22,6 +22,8 @@ For each PR (`gh pr view <n> --json isDraft,mergeable,mergeStateStatus,labels,fi
 - **Draft:** `gh pr ready <n>` once it passes.
 
 ## 2. Merge one at a time
+**If the repo has the `mergeWorkflow`** (`gh workflow view "<mergeWorkflow>" -R <repo>`): don't merge feature PRs by hand; it merges them one at a time, updating each from `main` first. Start a run if none is going (`gh workflow run "<mergeWorkflow>" -R <repo>`), then wait until each agreed PR is `MERGED` (each merge starts the next run). If one stays open, read the latest run's summary (`gh run view <id> -R <repo>`): its table says why (failed check, conflict, waiting for a review or for `risk-approved`). Report that; add `risk-approved` only on the maintainer's word in chat for that PR. Then go on to step 3. The rest of this step is for repos without it.
+
 Merge independent PRs first. Before each later one, if it shares files with a PR merged since its checks last ran (`files` overlap), `gh pr update-branch <n>` and wait for its checks again. Merge with the repo's method (`gh pr merge <n> --squash --delete-branch` unless its rules say otherwise) and confirm `state` is `MERGED`. Never switch away from, or delete, a local branch with uncommitted work.
 
 ## 3. Wait for main
