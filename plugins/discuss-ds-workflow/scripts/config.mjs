@@ -18,6 +18,8 @@ const defaults = {
   autoMergeLowRisk: false,
   autoFollowThrough: false,
   notes: '',
+  releaseBranch: 'changeset-release/main',
+  releaseWorkflow: 'Release',
 };
 const file = '.claude/ds-workflow.json';
 const own = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
