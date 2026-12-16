@@ -21,6 +21,7 @@ const defaults = {
   releaseBranch: 'changeset-release/main',
   releaseWorkflow: 'Release',
   mergeWorkflow: 'Merge when ready',
+  branchMaxAgeDays: 3,
 };
 const file = '.claude/ds-workflow.json';
 const own = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};

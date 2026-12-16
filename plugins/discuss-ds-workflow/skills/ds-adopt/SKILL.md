@@ -31,4 +31,5 @@ An explicit request to adopt authorizes updating the dependency and committing. 
 8. The app's tests and build must pass.
 9. If `changelog` is set, add the entry its format asks for (e.g. "Adopted <package> <old> to <new>: <what it brings, in users' terms>"). Commit (`Update <package> to <v> (<what it brings>)` + the attribution trailer).
 10. Unless `--no-deploy`: if `deploy` is set and the app's rules allow it, push and follow it, then load the live app to check it renders. Otherwise say it is committed and not deployed.
-11. Report: installed version, what was verified (with numbers), the commit, what is live and what isn't.
+11. **Tidy branches:** in the design-system checkout, `git fetch --prune` and delete the local branches whose PRs are now merged (the branch rules in `<this skill's base directory>/../../references/branches.md`); never one with uncommitted work or an open PR. Do the same in the app's repo for branches merged by this adopt.
+12. Report: installed version, what was verified (with numbers), the commit, what is live and what isn't.
